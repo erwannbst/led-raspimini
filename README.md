@@ -5,6 +5,8 @@ The colour smoothly transitions from **yellow** (low tide) to **blue** (high tid
 
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 
+Read the full write-up on my blog: [Surfboard LED — Building a tide display](https://erwann.bestard.fr/projects/surfboard-led)
+
 ## Hardware
 
 | Part | Notes |
@@ -20,7 +22,7 @@ Default wiring: data line on **GPIO 18** (PWM0).
 
 ```bash
 # On the Pi
-git clone https://github.com/<you>/led-raspimini.git
+git clone https://github.com/erwannbst/led-raspimini.git
 cd led-raspimini
 bash setup.sh
 

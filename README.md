@@ -1,7 +1,7 @@
 # Tide LED Display
 
 A Raspberry Pi project that visualises live tidal data on a WS2812B LED matrix.  
-The colour smoothly transitions from **yellow** (low tide) to **blue** (high tide), refreshed every 15 minutes from the [tide-data.com](https://tide-data.com) API.
+The colour smoothly transitions from **yellow** (low tide) to **blue** (high tide), refreshed daily from the [tide-data.com](https://tide-data.com) API.
 
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 
@@ -51,7 +51,7 @@ See [`.env.example`](.env.example) for the full list.
 | `LED_COUNT` | `256` | Total LEDs on the strip |
 | `LED_PIN` | `18` | GPIO pin (must support PWM) |
 | `LED_BRIGHTNESS` | `100` | 0–255 |
-| `UPDATE_INTERVAL` | `900` | Seconds between API refreshes |
+| `UPDATE_INTERVAL` | `86400` | Seconds between API refreshes |
 
 ## How it works
 

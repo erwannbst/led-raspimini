@@ -42,4 +42,4 @@ LED_COL_END = int(os.environ.get("LED_COL_END", "5"))     # inclusive
 # --- Timing ---------------------------------------------------------------
 ANIMATION_DURATION = float(os.environ.get("ANIMATION_DURATION", "2.0"))
 DISPLAY_DURATION = float(os.environ.get("DISPLAY_DURATION", "10.0"))
-UPDATE_INTERVAL = int(os.environ.get("UPDATE_INTERVAL", "900"))  # 15 min
+UPDATE_INTERVAL = int(os.environ.get("UPDATE_INTERVAL", "86400"))  # 24 h

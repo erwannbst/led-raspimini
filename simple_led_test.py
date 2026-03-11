@@ -1,71 +1,71 @@
 #!/usr/bin/env python3
 """
-Simple LED Test - Middle 4 Columns
+Quick hardware test — lights up the active LED columns in yellow,
+then blue, to verify wiring and matrix orientation.
 """
 
-import time
-from rpi_ws281x import PixelStrip, Color
 import signal
 import sys
+import time
 
-# LED matrix configurationr
-LED_COUNT = 256  # 8x32 = 256 LEDs
-LED_PIN = 18
-LED_BRIGHTNESS = 100
+from rpi_ws281x import Color, PixelStrip
 
-def signal_handler(sig, frame):
-    print('\nShutting down...')
-    clear_all()
+import config
+
+strip: PixelStrip | None = None
+
+
+def _shutdown(_sig, _frame):
+    if strip:
+        for i in range(config.LED_COUNT):
+            strip.setPixelColor(i, Color(0, 0, 0))
+        strip.show()
     sys.exit(0)
 
-def clear_all():
-    for i in range(LED_COUNT):
-        strip.setPixelColor(i, Color(0, 0, 0))
+
+def fill_columns(color: Color):
+    for row in range(config.LED_ROWS):
+        for col in range(config.LED_COL_START, config.LED_COL_END + 1):
+            strip.setPixelColor(row * config.LED_COLS + col, color)
     strip.show()
 
-blue = Color(55, 0, 255)
-yellow = Color(255, 196, 0)
 
 def main():
     global strip
-    print("=== Middle 4 Columns Test ===")
-    print("Lighting up the middle 4 columns (columns 2-5) in yellow")
-    
-    signal.signal(signal.SIGINT, signal_handler)
-    
-    # Initialize LED strip
-    strip = PixelStrip(LED_COUNT, LED_PIN, 800000, 10, False, LED_BRIGHTNESS, 0)
-    strip.begin()
-    
-    try:
-        clear_all()
-        
-        # Calculate middle 4 columns for 8x32 matrix
-        # Columns 2, 3, 4, 5 (middle of 8 columns: 0-7)
-        start_col = 1
-        end_col = 6
-        
-        print(f"Lighting columns {start_col} to {end_col}...")
-        
-        for row in range(32):  # All 32 rows
-            for col in range(start_col, end_col + 1):
-                led_index = row * 8 + col
-                strip.setPixelColor(led_index, yellow)  # Yellow
-                print(f"Row {row}, Col {col} = LED {led_index}")
-        
-        strip.show()
-        print(f"\nMiddle 4 columns lit up (columns {start_col} to {end_col})")
-        print("This should show 4 vertical yellow lines in the middle of your matrix")
-        print("Press Ctrl+C to stop")
-        
-        while True:
-            time.sleep(1)
-            
-    except KeyboardInterrupt:
-        print("\nStopping...")
-    finally:
-        clear_all()
-        print("All LEDs cleared")
+    print("=== LED Matrix Test ===")
+    print(f"Matrix : {config.LED_COLS}x{config.LED_ROWS} ({config.LED_COUNT} LEDs)")
+    print(f"Columns: {config.LED_COL_START}–{config.LED_COL_END}")
+    print()
 
-if __name__ == '__main__':
+    signal.signal(signal.SIGINT, _shutdown)
+    signal.signal(signal.SIGTERM, _shutdown)
+
+    strip = PixelStrip(
+        config.LED_COUNT,
+        config.LED_PIN,
+        800000,
+        10,
+        False,
+        config.LED_BRIGHTNESS,
+        0,
+    )
+    strip.begin()
+
+    yellow = Color(255, 255, 0)
+    blue = Color(0, 0, 255)
+
+    try:
+        while True:
+            print("Yellow…")
+            fill_columns(yellow)
+            time.sleep(3)
+
+            print("Blue…")
+            fill_columns(blue)
+            time.sleep(3)
+    finally:
+        _shutdown(None, None)
+
+
+if __name__ == "__main__":
     main()

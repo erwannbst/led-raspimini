@@ -1,61 +1,53 @@
 #!/bin/bash
-
-# File watcher that automatically syncs changes to Raspberry Pi
+# File watcher that automatically syncs changes to a Raspberry Pi.
 # Requires fswatch: brew install fswatch
+#
+# Configure via environment variables or edit the defaults below:
+#   PI_USER, PI_HOST, PI_PATH
 
-PI_USER="erwann"
-PI_HOST="raspiminiroute"
-PI_PATH="/home/erwann/"
+PI_USER="${PI_USER:-pi}"
+PI_HOST="${PI_HOST:-raspberrypi.local}"
+PI_PATH="${PI_PATH:-/home/pi/tide-led}"
 LOCAL_PATH="."
 
-# Colors
 GREEN='\033[0;32m'
-BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m'
 
-# Check if fswatch is installed
 if ! command -v fswatch &> /dev/null; then
     echo -e "${YELLOW}fswatch not found. Installing with Homebrew...${NC}"
     if command -v brew &> /dev/null; then
         brew install fswatch
     else
-        echo "❌ Please install fswatch manually:"
-        echo "   brew install fswatch"
+        echo "Please install fswatch: brew install fswatch"
         exit 1
     fi
 fi
 
-echo -e "${BLUE}Starting file watcher for automatic sync to Pi...${NC}"
-echo -e "${YELLOW}Watching: $LOCAL_PATH${NC}"
-echo -e "${YELLOW}Target: $PI_USER@$PI_HOST:$PI_PATH${NC}"
-echo ""
-echo "Press Ctrl+C to stop watching"
+echo -e "${BLUE}Watching ${LOCAL_PATH} → ${PI_USER}@${PI_HOST}:${PI_PATH}${NC}"
+echo "Press Ctrl+C to stop"
 echo ""
 
-# Function to sync files
 sync_files() {
-    echo -e "${BLUE}File changed, syncing...${NC}"
     rsync -avz --quiet \
       --exclude='.git/' \
       --exclude='__pycache__/' \
       --exclude='*.pyc' \
       --exclude='.DS_Store' \
       --exclude='venv/' \
+      --exclude='.env' \
       "$LOCAL_PATH/" "$PI_USER@$PI_HOST:$PI_PATH/"
-    
+
     if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓ Synced at $(date)${NC}"
+        echo -e "${GREEN}Synced at $(date '+%H:%M:%S')${NC}"
     else
-        echo "❌ Sync failed at $(date)"
+        echo "Sync failed at $(date '+%H:%M:%S')"
     fi
 }
 
-# Initial sync
 sync_files
 
-# Watch for changes
-fswatch -o "$LOCAL_PATH" --exclude='\.git' --exclude='__pycache__' --exclude='\.DS_Store' | while read num
-do
-    sync_files
-done 
+fswatch -o "$LOCAL_PATH" \
+  --exclude='\.git' --exclude='__pycache__' --exclude='\.DS_Store' \
+  | while read _; do sync_files; done

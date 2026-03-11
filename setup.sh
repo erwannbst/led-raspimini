@@ -1,40 +1,30 @@
 #!/bin/bash
+# Raspberry Pi setup for the WS2812B LED tide display.
 
-echo "Setting up WS2812B LED Matrix on Raspberry Pi Zero..."
+set -e
 
-# Update system
-echo "Updating system packages..."
+echo "=== Tide LED Display — Pi Setup ==="
+echo ""
+
+echo "Updating packages…"
 sudo apt update
 
-# Install Python and pip if not already installed
-echo "Installing Python dependencies..."
-sudo apt install -y python3 python3-pip python3-dev
+echo "Installing system dependencies…"
+sudo apt install -y python3 python3-pip python3-venv python3-dev \
+                    gcc make build-essential git scons swig
 
-# Install required system libraries
-echo "Installing system libraries..."
-sudo apt install -y gcc make build-essential python3-dev git scons swig
+echo "Creating virtual environment…"
+python3 -m venv venv
+source venv/bin/activate
 
-# Install Python requirements
-echo "Installing Python packages..."
-pip3 install -r requirements.txt
+echo "Installing Python packages…"
+pip install -r requirements.txt
 
-# Enable SPI (required for LED control)
-echo "Enabling SPI..."
+echo "Enabling SPI…"
 sudo raspi-config nonint do_spi 0
 
 echo ""
-echo "Setup complete!"
-echo ""
-echo "To run the LED test:"
-echo "  sudo python3 led_matrix_test.py"
-echo ""
-echo "Available options:"
-echo "  -c, --count     Number of LEDs (default: 64)"
-echo "  -b, --brightness Brightness 0-255 (default: 50)"
-echo "  -t, --test      Test type: single, wipe, rainbow, breathing, matrix, all"
-echo ""
-echo "Examples:"
-echo "  sudo python3 led_matrix_test.py -c 16 -b 30 -t rainbow"
-echo "  sudo python3 led_matrix_test.py -c 8 -t single"
-echo ""
-echo "Note: Must run with sudo for GPIO access!" 
+echo "Done! Next steps:"
+echo "  1. Copy .env.example to .env and set your TIDE_API_KEY"
+echo "  2. Run the LED test:   sudo venv/bin/python simple_led_test.py"
+echo "  3. Run the display:    sudo venv/bin/python tide_led_display.py"
